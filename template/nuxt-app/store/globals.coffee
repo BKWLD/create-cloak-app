@@ -17,9 +17,18 @@ export actions =
 
 	# Fetch global data
 	fetch: ({ commit }) ->
-		<%_ if (cms == 'craft') { _%>
-		commit 'set', await @$craft.execute query: getGlobals
-		<%_ } else if (cms == 'contentful') { _%>
-		commit 'set', await @$contentful.getEntry query: getGlobals
-		<%_ } _%>
+		commit 'set', await memoizeDuringGenerate =>
+			<%_ if (cms == 'craft') { _%>
+			@$craft.execute query: getGlobals
+			<%_ } else if (cms == 'contentful') { _%>
+			@$contentful.getEntry query: getGlobals
+			<%_ } _%>
+
+# nuxtServerInit runs for every page rendered during SSG but the globals don't
+# change mid-build, so share a single pending request between all pages rather
+# than re-querying the CMS for each one.
+pendingFetch = null
+memoizeDuringGenerate = (fetcher) ->
+	return fetcher() unless process.server and process.static
+	pendingFetch ?= fetcher()
 <%_ } _%>
