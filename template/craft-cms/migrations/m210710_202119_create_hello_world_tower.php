@@ -27,11 +27,17 @@ class m210710_202119_create_hello_world_tower extends Migration
         $tower = $this->makeTowerEntry();
         $tower->title = 'Homepage';
         $tower->slug = '__home__';
+        // Children are expressed by giving all blocks explicit `level` values
+        // in one flat array; a run of level 2 blocks becomes the children of
+        // the level 1 block before it.  The first block must be level 1 or Neo
+        // treats the levels as 0-indexed and shifts every block down.
+        // https://github.com/spicywebau/craft-neo/issues/478
         $tower->setFieldValues([
             'blocks' => [
 
                 [ // Marquee block
                     'type' => 'simpleMarquee',
+                    'level' => 1,
                     'fields' => [
                         'fullWysiwyg' => '<h1>Heya World</h1>',
                         'buttons' => [
@@ -46,22 +52,22 @@ class m210710_202119_create_hello_world_tower extends Migration
                     ],
                 ],
 
-                // WIP, see https://github.com/spicywebau/craft-neo/issues/478
-                // [  // Wrapper
-                //     'type' => 'wrapper',
-                //     'children' => [
+                [ // Wrapper
+                    'type' => 'wrapper',
+                    'level' => 1,
+                ],
 
-                //         [ // Spacer block
-                //             'type' => 'spacer',
-                //             'fields' => [ 'spacing' => 'm' ],
-                //         ],
+                [ // Spacer block, a child of the wrapper
+                    'type' => 'spacer',
+                    'level' => 2,
+                    'fields' => [ 'spacing' => 'm' ],
+                ],
 
-                //         [ // Spacer block
-                //             'type' => 'spacer',
-                //             'fields' => [ 'spacing' => 'm' ],
-                //         ],
-                //     ],
-                // ]
+                [ // Spacer block, also a child of the wrapper
+                    'type' => 'spacer',
+                    'level' => 2,
+                    'fields' => [ 'spacing' => 'm' ],
+                ],
 
             ],
         ]);
